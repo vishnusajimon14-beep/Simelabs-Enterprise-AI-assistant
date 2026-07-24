@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY latest_requirements.txt .
+RUN pip install --no-cache-dir -r latest_requirements.txt
+COPY updated_pipeline.py .
+COPY pipeline.py .
+COPY sitemap_ingestion.py .
+COPY extract_content.py .
+CMD ["python","updated_pipeline.py"]

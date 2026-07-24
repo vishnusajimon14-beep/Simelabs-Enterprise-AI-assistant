@@ -1,0 +1,57 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    depends_on:
+      - api
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: chatbot-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+    restart: unless-stopped
+  redis:
+    image: redis:latest
+    container_name: simelabs-redis
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    volumes:
+      - simelabs-redis-data:/data
+  ingestor:
+    build:
+      context: .
+      dockerfile: Dockerfile.updated_pipeline
+    container_name: chatbot-ingestor
+    env_file:
+      - .env
+    restart: "no"
+  scheduler:
+    image: mcuadros/ofelia:latest
+    container_name: chatbot-scheduer
+    depends_on:
+      - ingestor
+    command: daemon --docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-run.ingest-task.schedule: "@every 4h"
+      ofelia.job-run.ingest-task.container: "chatbot-ingestor"
+      ofelia.job-run.ingest-task.no-overlap: "true"
+      ofelia.job-run.ingest-task.on-error: "retry"
+      ofelia.job-run.ingest-task.max-retry: "999999"
+volumes:
+  simelabs-redis-data:
