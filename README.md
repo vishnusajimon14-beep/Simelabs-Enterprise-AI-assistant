@@ -1,4 +1,4 @@
-# Simelabs Enterprise AI Assistant
+#  Enterprise AI Assistant
 
 A Retrieval-Augmented Generation (RAG) chatbot that answers questions using content scraped from the [Simelabs](https://www.simelabs.com) website. It combines a scheduled web-ingestion pipeline, a Pinecone vector store, a LangChain-based conversational RAG chain, a FastAPI backend, and a Streamlit chat frontend — all containerized with Docker Compose.
 
